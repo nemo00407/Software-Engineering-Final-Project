@@ -1,0 +1,43 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-between items-center" style="margin-bottom: 2rem;">
+    <div>
+        {% if search_query %}
+        <h2>Search Results for "{{ search_query }}"</h2>
+        <a href="{{ url_for('homepage') }}" class="btn btn-outline btn-sm">Clear Search</a>
+        {% else %}
+        <h2>Delicious Food & Stores</h2>
+        <p style="color: var(--text-light);">Select a store to view their menu</p>
+        {% endif %}
+    </div>
+</div>
+
+{% if not stores %}
+<div style="text-align: center; padding: 4rem;">
+    <i class="fas fa-search" style="font-size: 3rem; color: #dfe6e9; margin-bottom: 1rem;"></i>
+    <h3>No stores found</h3>
+    <p style="color: var(--text-light);">Try searching for something else.</p>
+</div>
+{% endif %}
+
+{% if stores %}
+<h3 style="margin-top: 2rem; border-bottom: 2px solid #f1f3f5; padding-bottom: 0.5rem;">Stores</h3>
+<div class="grid" style="grid-template-columns: repeat(5, 1fr);">
+    {% for store in stores %}
+    <a href="{{ url_for('store_products', store_id=store.id) }}" style="text-decoration: none; color: inherit;">
+        <div class="card">
+            <div
+                style="height: 120px; background: #ffeaa7; border-radius: var(--radius); display: flex; align-items: center; justify-content: center; margin-bottom: 1rem;">
+                <i class="fas fa-store" style="font-size: 3rem; color: #fdcb6e;"></i>
+            </div>
+            <h3>{{ store.name }}</h3>
+            <p style="color: var(--text-light); margin-bottom: 1rem;">{{ store.products|length }} Products</p>
+            <button class="btn btn-primary" style="width: 100%;">View Menu</button>
+        </div>
+    </a>
+    {% endfor %}
+</div>
+{% endif %}
+
+{% endblock %}

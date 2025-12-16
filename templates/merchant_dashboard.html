@@ -1,0 +1,130 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-between items-center" style="margin-bottom: 2rem;">
+    <h2>Merchant Dashboard</h2>
+    <span class="badge" style="background: var(--secondary-color); font-size: 1rem; position: static;">{{
+        session.get('username') }}</span>
+</div>
+
+{% if not store %}
+<div class="card" style="text-align: center; padding: 3rem;">
+    <h3>Set Up Your Store</h3>
+    <p style="color: var(--text-light); margin-bottom: 2rem;">You need to create a store before you can add products.
+    </p>
+    <form method="POST" action="{{ url_for('create_store') }}" style="max-width: 400px; margin: 0 auto;">
+        <div class="form-group">
+            <input type="text" name="name" class="form-control" placeholder="Store Name" required>
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%;">Create Store</button>
+    </form>
+</div>
+{% else %}
+<div class="card"
+    style="margin-bottom: 2rem; background: linear-gradient(135deg, var(--primary-color), #ff8e8e); color: white;">
+    <h3 style="color: white; margin: 0;">{{ store.name }}</h3>
+    <p style="margin: 0; opacity: 0.9;">Store Management Panel</p>
+</div>
+
+<h3 style="border-bottom: 2px solid #f1f3f5; padding-bottom: 0.5rem; margin-bottom: 1.5rem;">Incoming Orders</h3>
+
+{% if not orders %}
+<div class="alert alert-info">No active orders at the moment.</div>
+{% else %}
+<div class="grid" style="grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));">
+    {% for order in orders %}
+    <div class="card"
+        style="border-left: 5px solid {% if order.status == 'Received' %}#f1c40f{% elif order.status == 'Preparing' %}#3498db{% elif order.status == 'Ready' %}#2ecc71{% else %}#95a5a6{% endif %};">
+        <div class="flex flex-between items-center" style="margin-bottom: 1rem;">
+            <h4 style="margin: 0;">Order #{{ order.id }}</h4>
+            <span style="font-size: 0.85rem; background: #f8f9fa; padding: 0.2rem 0.5rem; border-radius: 4px;">{{
+                order.time }}</span>
+        </div>
+
+        <div style="margin-bottom: 1rem;">
+            <strong>Customer:</strong> {{ order.customer }}<br>
+            <strong>Address:</strong> {{ order.address }}
+        </div>
+
+        <div style="background: #f8f9fa; padding: 0.5rem; border-radius: 8px; margin-bottom: 1rem;">
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for item in order['items'] %}
+                <li class="flex flex-between">
+                    <span>{{ item.qty }}x {{ item.name }}</span>
+                    <span>${{ item.price * item.qty }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+            <div
+                style="border-top: 1px dashed #ddd; margin-top: 0.5rem; padding-top: 0.5rem; text-align: right; font-weight: 700;">
+                Total: ${{ order.total }}
+            </div>
+        </div>
+
+        <div style="margin-bottom: 0.5rem;">
+            <span style="color: var(--text-light); font-size: 0.85rem;">Current Status:</span>
+            <div style="font-weight: 700; color: var(--secondary-color);">{{ order.status }}</div>
+        </div>
+
+        <div class="flex" style="gap: 0.5rem; flex-wrap: wrap;">
+            {% if order.status == 'Received' %}
+            <a href="{{ url_for('update_order_status', order_id=order.id, status='Preparing') }}"
+                class="btn btn-primary btn-sm">Accept & Prepare</a>
+            {% elif order.status == 'Preparing' %}
+            <a href="{{ url_for('update_order_status', order_id=order.id, status='Ready') }}"
+                class="btn btn-primary btn-sm" style="background-color: #2ecc71;">Mark Ready</a>
+            {% elif order.status == 'Ready' %}
+            <a href="{{ url_for('update_order_status', order_id=order.id, status='Picked Up') }}"
+                class="btn btn-secondary btn-sm">Mark Picked Up</a>
+            {% endif %}
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+
+<h3 style="border-bottom: 2px solid #f1f3f5; padding-bottom: 0.5rem; margin-top: 3rem; margin-bottom: 1.5rem;">Product
+    Management</h3>
+
+<div class="grid" style="grid-template-columns: 1fr 2fr; gap: 2rem;">
+    <!-- Add Product -->
+    <div class="card">
+        <h4>Add New Product</h4>
+        <form method="POST" action="{{ url_for('add_product') }}">
+            <div class="form-group">
+                <label class="form-label">Product Name</label>
+                <input type="text" name="name" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Price ($)</label>
+                <input type="number" name="price" class="form-control" required min="1">
+            </div>
+            <button type="submit" class="btn btn-primary" style="width: 100%;">Add Product</button>
+        </form>
+    </div>
+
+    <!-- Product List -->
+    <div>
+        {% if store.products %}
+        <div class="grid">
+            {% for product in store.products %}
+            <div class="card flex flex-between items-center" style="padding: 1rem;">
+                <div>
+                    <h4 style="margin: 0;">{{ product.name }}</h4>
+                    <span style="color: var(--primary-color); font-weight: 700;">${{ product.price }}</span>
+                </div>
+                <form action="{{ url_for('delete_product', id=product.id) }}" method="POST"
+                    onsubmit="return confirm('Delete product?');">
+                    <button type="submit" class="btn btn-outline btn-sm"
+                        style="color: #e74c3c; border-color: #e74c3c;"><i class="fas fa-trash"></i></button>
+                </form>
+            </div>
+            {% endfor %}
+        </div>
+        {% else %}
+        <div class="alert alert-info">No products yet. Add some on the left.</div>
+        {% endif %}
+    </div>
+</div>
+{% endif %}
+{% endblock %}

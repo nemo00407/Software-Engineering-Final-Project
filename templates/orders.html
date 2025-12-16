@@ -1,0 +1,66 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2 style="margin-bottom: 2rem;">My Orders</h2>
+
+{% if not orders %}
+<div style="text-align: center; padding: 4rem;">
+    <i class="fas fa-receipt" style="font-size: 3rem; color: #dfe6e9; margin-bottom: 1rem;"></i>
+    <h3>No orders yet</h3>
+    <p style="color: var(--text-light);">Once you verify an order, it will appear here.</p>
+    <a href="{{ url_for('homepage') }}" class="btn btn-primary" style="margin-top: 1rem;">Start Shopping</a>
+</div>
+{% else %}
+<div class="grid" style="grid-template-columns: 1fr;">
+    {% for order in orders %}
+    {% set status_color = '#95a5a6' %}
+    {% if order.status == 'Received' %}
+    {% set status_color = '#f1c40f' %}
+    {% elif order.status == 'Preparing' %}
+    {% set status_color = '#3498db' %}
+    {% elif order.status == 'Ready' %}
+    {% set status_color = '#2ecc71' %}
+    {% endif %}
+    <div class="card" style="border-left: 5px solid {{ status_color }};">
+        <div class="flex flex-between items-center"
+            style="border-bottom: 1px solid #f1f3f5; padding-bottom: 1rem; margin-bottom: 1rem;">
+            <div>
+                <h4 style="margin: 0;">Order #{{ order.id }} <span
+                        style="font-weight: 400; color: var(--text-light);">from {{ order.store_name }}</span></h4>
+                <span style="color: var(--text-light); font-size: 0.9rem;">{{ order.time }}</span>
+            </div>
+            <div>
+                <span
+                    style="background: #f1f2f6; padding: 0.3rem 0.8rem; border-radius: 20px; font-weight: 600; font-size: 0.9rem; margin-right: 1rem;">
+                    {{ order.status }}
+                </span>
+                <span style="font-weight: 700; color: var(--primary-color); font-size: 1.2rem;">${{ order.total
+                    }}</span>
+            </div>
+        </div>
+
+        <div class="flex flex-between" style="margin-bottom: 1rem;">
+            <div>
+                <strong>Delivery To:</strong> <span style="color: var(--secondary-color);">{{ order.address }}</span>
+            </div>
+            <div>
+                <strong>Payment:</strong> <span style="color: var(--secondary-color);">{{ order.payment }}</span>
+            </div>
+        </div>
+
+        <div style="background: #f8f9fa; padding: 1rem; border-radius: var(--radius);">
+            <ul style="list-style: none; padding: 0; margin: 0;">
+                {% for item in order['items'] %}
+                <li
+                    style="display: flex; justify-content: space-between; margin-bottom: 0.5rem; {% if not loop.last %}border-bottom: 1px dashed #e0e0e0; padding-bottom: 0.5rem;{% endif %}">
+                    <span>{{ item.qty }}x {{ item.name }}</span>
+                    <span>${{ item.price * item.qty }}</span>
+                </li>
+                {% endfor %}
+            </ul>
+        </div>
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

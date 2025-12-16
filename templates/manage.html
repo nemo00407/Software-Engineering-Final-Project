@@ -1,0 +1,91 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div class="flex flex-between items-center" style="margin-bottom: 2rem;">
+    <h2>Admin Dashboard</h2>
+    <span class="badge"
+        style="background: var(--secondary-color); font-size: 1rem; position: static;">Administrator</span>
+</div>
+
+<div class="grid" style="grid-template-columns: 1fr 1fr; gap: 2rem;">
+    <!-- Add Store -->
+    <div class="card">
+        <h3><i class="fas fa-store"></i> Add New Store</h3>
+        <form method="POST" action="{{ url_for('add_store') }}">
+            <div class="form-group">
+                <label class="form-label">Store Name</label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g. Burger King Clone">
+            </div>
+            <button type="submit" class="btn btn-primary">Add Store</button>
+        </form>
+    </div>
+
+    <!-- Add Product -->
+    <div class="card">
+        <h3><i class="fas fa-hamburger"></i> Add New Product</h3>
+        <form method="POST" action="{{ url_for('add_product') }}">
+            <div class="form-group">
+                <label class="form-label">Product Name</label>
+                <input type="text" name="name" class="form-control" required placeholder="e.g. Whopper">
+            </div>
+            <div class="grid" style="grid-template-columns: 1fr 1fr; gap: 1rem;">
+                <div class="form-group">
+                    <label class="form-label">Price ($)</label>
+                    <input type="number" name="price" class="form-control" required min="1">
+                </div>
+                <div class="form-group">
+                    <label class="form-label">Store</label>
+                    <select name="store_id" class="form-control" required>
+                        <option value="" disabled selected>Select Store</option>
+                        {% for store in stores %}
+                        <option value="{{ store.id }}">{{ store.name }}</option>
+                        {% endfor %}
+                    </select>
+                </div>
+            </div>
+            <button type="submit" class="btn btn-primary">Add Product</button>
+        </form>
+    </div>
+</div>
+
+<h3 style="margin-top: 3rem; margin-bottom: 1.5rem;">Existing Stores & Products</h3>
+
+{% if not stores %}
+<div class="alert alert-info">No stores added yet. Start by adding a store above.</div>
+{% else %}
+<div class="grid">
+    {% for store in stores %}
+    <div class="card">
+        <div class="flex flex-between items-center"
+            style="margin-bottom: 1rem; border-bottom: 1px solid #f1f3f5; padding-bottom: 0.5rem;">
+            <h4 style="margin: 0;">{{ store.name }}</h4>
+            <form action="{{ url_for('delete_store', id=store.id) }}" method="POST"
+                onsubmit="return confirm('Delete store and all its products?');">
+                <button type="submit" class="btn btn-outline btn-sm" style="color: #e74c3c; border-color: #e74c3c;"><i
+                        class="fas fa-trash"></i></button>
+            </form>
+        </div>
+
+        {% if store.products %}
+        <ul style="list-style: none; padding: 0; margin: 0;">
+            {% for product in store.products %}
+            <li class="flex flex-between items-center"
+                style="margin-bottom: 0.5rem; background: #f8f9fa; padding: 0.5rem; border-radius: 8px;">
+                <span>{{ product.name }} <small style="color: var(--secondary-color);">(${{ product.price
+                        }})</small></span>
+                <form action="{{ url_for('delete_product', id=product.id) }}" method="POST"
+                    onsubmit="return confirm('Delete product?');">
+                    <button type="submit"
+                        style="background: none; border: none; color: #e74c3c; cursor: pointer;">&times;</button>
+                </form>
+            </li>
+            {% endfor %}
+        </ul>
+        {% else %}
+        <p style="color: var(--text-light); font-size: 0.9rem;">No products in this store.</p>
+        {% endif %}
+    </div>
+    {% endfor %}
+</div>
+{% endif %}
+{% endblock %}

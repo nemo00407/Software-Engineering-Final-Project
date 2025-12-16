@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>{% block title %}Food Ordering System{% endblock %}</title>
+    <!-- Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+    <!-- Custom CSS -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+
+<body>
+    <nav class="navbar">
+        <a href="{{ url_for('index') }}" class="navbar-brand">
+            <i class="fas fa-utensils"></i> Foodie<span style="color: var(--secondary-color);">Go</span>
+        </a>
+
+        <div class="navbar-nav">
+            {% if session.get('user_id') %}
+            {% if session.get('is_admin') %}
+            <a href="{{ url_for('manage') }}" class="nav-link {% if request.endpoint == 'manage' %}active{% endif %}">
+                <i class="fas fa-cogs"></i> Manage
+            </a>
+            {% else %}
+            <div class="nav-search">
+                <i class="fas fa-search" style="color: #95a5a6;"></i>
+                <form action="{{ url_for('search') }}" method="get" style="display: inline;">
+                    <input type="text" name="q" placeholder="Search food or store..."
+                        value="{{ search_query if search_query else '' }}">
+                </form>
+            </div>
+            <a href="{{ url_for('homepage') }}"
+                class="nav-link {% if request.endpoint == 'homepage' %}active{% endif %}">
+                <i class="fas fa-home"></i> Home
+            </a>
+            <a href="{{ url_for('view_cart') }}"
+                class="nav-link {% if request.endpoint == 'view_cart' %}active{% endif %}" style="position: relative;">
+                <i class="fas fa-shopping-cart"></i>
+                {% if session.get('cart', {}).get('items') %}
+                <span class="badge">{{ session['cart']['items']|length }}</span>
+                {% endif %}
+            </a>
+            <a href="{{ url_for('orders') }}" class="nav-link {% if request.endpoint == 'orders' %}active{% endif %}">
+                <i class="fas fa-receipt"></i> Orders
+            </a>
+            {% endif %}
+            <span class="nav-link" style="cursor: default; color: var(--text-light);">
+                <i class="fas fa-user-circle"></i> {{ session.get('username') }}
+            </span>
+            <a href="{{ url_for('logout') }}" class="btn btn-outline btn-sm">Logout</a>
+            {% else %}
+            <a href="{{ url_for('login') }}"
+                class="nav-link {% if request.endpoint == 'login' %}active{% endif %}">Login</a>
+            <a href="{{ url_for('register') }}" class="btn btn-primary btn-sm">Sign Up</a>
+            {% endif %}
+        </div>
+    </nav>
+
+    <div class="container">
+        {% with messages = get_flashed_messages(with_categories=true) %}
+        {% if messages %}
+        {% for category, message in messages %}
+        <div class="alert alert-{{ category }}">
+            {{ message }}
+        </div>
+        {% endfor %}
+        {% endif %}
+        {% endwith %}
+
+        {% block content %}{% endblock %}
+    </div>
+
+    <footer class="footer">
+        <p> 軟體工程期末專案 </p>
+    </footer>
+</body>
+
+</html>

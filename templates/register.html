@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+
+{% block content %}
+<div style="display: flex; justify-content: center; align-items: center; min-height: 80vh;">
+    <div class="card" style="width: 100%; max-width: 400px; padding: 2rem;">
+        <h2 style="text-align: center; color: var(--primary-color);">Create Account</h2>
+        <p style="text-align: center; color: var(--text-light); margin-bottom: 2rem;">Join FoodieGo</p>
+
+        <form method="POST" action="{{ url_for('register') }}">
+            <div class="form-group">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required>
+            </div>
+            <div class="form-group">
+                <label class="form-label">Password</label>
+                <input type="password" name="password" class="form-control" required>
+            </div>
+
+            <div class="form-group">
+                <label class="form-label">I want to...</label>
+                <div style="display: flex; gap: 1rem; margin-top: 0.5rem;">
+                    <label
+                        style="cursor: pointer; display: flex; align-items: center; gap: 0.5rem; border: 1px solid #e0e0e0; padding: 0.75rem; border-radius: var(--radius); flex: 1;">
+                        <input type="radio" name="role" value="customer" checked>
+                        <span><i class="fas fa-utensils"></i> Order Food</span>
+                    </label>
+                    <label
+                        style="cursor: pointer; display: flex; align-items: center; gap: 0.5rem; border: 1px solid #e0e0e0; padding: 0.75rem; border-radius: var(--radius); flex: 1;">
+                        <input type="radio" name="role" value="merchant">
+                        <span><i class="fas fa-store"></i> Open Store</span>
+                    </label>
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary" style="width: 100%; margin-top: 1rem;">Register</button>
+        </form>
+
+        <p style="text-align: center; margin-top: 1.5rem; font-size: 0.9rem;">
+            Already have an account? <a href="{{ url_for('login') }}"
+                style="color: var(--primary-color); font-weight: 600;">Login</a>
+        </p>
+    </div>
+</div>
+{% endblock %}
